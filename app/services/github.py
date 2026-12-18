@@ -1,8 +1,10 @@
 import httpx
 
+GITHUB_HEADERS = {"Accept": "application/vnd.github+json"}
+
 
 def repo_info(owner: str, name: str) -> dict:
-    response = httpx.get(f"https://api.github.com/repos/{owner}/{name}", timeout=10)
+    response = httpx.get(f"https://api.github.com/repos/{owner}/{name}", headers=GITHUB_HEADERS, timeout=10)
     response.raise_for_status()
     return response.json()
 

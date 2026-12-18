@@ -10,7 +10,12 @@ NOTES: dict[str, list[str]] = {}
 @router.get("/{owner}/{name}")
 def get_repo(owner: str, name: str, user: str = Depends(get_current_user)) -> dict:
     info = repo_info(owner, name)
-    return {"name": info["full_name"], "notes": NOTES.get(info["full_name"], [])}
+    return {"name": info["full_name"], "stars": info["stargazers_count"], "notes": NOTES.get(info["full_name"], [])}
+
+
+@router.get("/{owner}/{name}/stars")
+def get_stars(owner: str, name: str) -> dict:
+    return {"stars": repo_info(owner, name)["stargazers_count"]}
 
 
 @router.get("/{owner}/{name}/release")
@@ -24,9 +29,3 @@ def add_note(owner: str, name: str, note: str, user: str = Depends(get_current_u
     key = f"{owner}/{name}"
     NOTES.setdefault(key, []).append(note)
     return {"notes": NOTES[key]}
-
-
-@router.delete("/{owner}/{name}/notes")
-def clear_notes(owner: str, name: str, user: str = Depends(get_current_user)) -> dict:
-    NOTES.pop(f"{owner}/{name}", None)
-    return {"notes": []}
