@@ -1,6 +1,4 @@
-import yaml
 from fastapi import APIRouter, Depends
-from fastapi.responses import PlainTextResponse
 
 from app.auth import get_current_user
 from app.services.github import latest_release, repo_info
@@ -31,9 +29,3 @@ def add_note(owner: str, name: str, note: str, user: str = Depends(get_current_u
     key = f"{owner}/{name}"
     NOTES.setdefault(key, []).append(note)
     return {"notes": NOTES[key]}
-
-
-@router.get("/{owner}/{name}/notes.yaml", response_class=PlainTextResponse)
-def export_notes(owner: str, name: str, user: str = Depends(get_current_user)) -> str:
-    key = f"{owner}/{name}"
-    return yaml.safe_dump({"repo": key, "notes": NOTES.get(key, [])}, sort_keys=False)
